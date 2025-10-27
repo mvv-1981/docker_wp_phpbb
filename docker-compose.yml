@@ -1,0 +1,62 @@
+version: "3.8"
+services:
+  db:
+    image: mysql:5.7
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASS}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:latest
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress_db
+      WORDPRESS_DB_USER: root
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASS}
+    volumes:
+      - wp_data:/var/www/html
+
+  phpbb:
+    image: phpbb:latest
+    restart: always
+    environment:
+      DB_HOST: db
+      DB_NAME: morozovvv_phpb1
+      DB_USER: root
+      DB_PASS: ${MYSQL_PASS}
+    volumes:
+      - phpbb_data:/var/www/html
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - wp_data:/var/www/15mkrnvrsk.ru
+      - phpbb_data:/var/www/forum.15mkrnvrsk.ru
+      - ./certs:/etc/letsencrypt
+      - ./certs:/var/www/certbot
+
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - ./certs:/etc/letsencrypt
+      - ./certs:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h; done'"
+
+  rclone:
+    image: rclone/rclone
+    volumes:
+      - ./rclone/rclone.conf:/config/rclone/rclone.conf
+      - ./backup:/backup
+    entrypoint: "/bin/sh -c 'sleep 10 && /backup/backup.sh'"
+
+volumes:
+  db_data:
+  wp_data:
+  phpbb_data:
