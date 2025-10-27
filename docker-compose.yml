@@ -20,7 +20,7 @@ services:
       - wp_data:/var/www/html
 
   phpbb:
-    image: phpbb:latest
+    image: phpbb/phpbb:latest
     restart: always
     environment:
       DB_HOST: db
